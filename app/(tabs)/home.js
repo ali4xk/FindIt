@@ -230,7 +230,10 @@ export default function Home() {
                 data={MOCK_ITEMS}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
-                    <ItemCard item={item} />
+                    <ItemCard
+                        item={item}
+                        onPress={() => router.push(`/item/${item.id}`)}
+                    />
                 )}
                 ListHeaderComponent={renderHeader()}
                 ItemSeparatorComponent={() => (
