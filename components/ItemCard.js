@@ -13,6 +13,12 @@ import { FONT_SIZE, SPACING, RADIUS } from '../constants/theme';
 export default function ItemCard({ item, onPress }) {
 
     const isFound = item.type === 'found';
+    const formattedDate = new Date(item.date + 'T00:00:00')
+    .toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    });
 
     return (
         <TouchableOpacity
@@ -65,7 +71,7 @@ export default function ItemCard({ item, onPress }) {
                     </View>
 
                     <Text style={styles.date}>
-                        {item.date}
+                        {formattedDate}
                     </Text>
 
                 </View>

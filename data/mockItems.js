@@ -11,6 +11,7 @@ export const MOCK_ITEMS = [
         icon: 'headset-outline',
         image: null,
         status: 'open',
+        question: 'What brand are the earbuds?',
     },
     {
         id: '2',
@@ -37,6 +38,7 @@ export const MOCK_ITEMS = [
         icon: 'book-outline',
         image: null,
         status: 'open',
+        question: 'What name is written inside the book?',
     },
     {
         id: '4',
@@ -63,6 +65,7 @@ export const MOCK_ITEMS = [
         icon: 'water-outline',
         image: null,
         status: 'open',
+        question: 'What sticker is on the water bottle?',
     },
     {
         id: '6',
