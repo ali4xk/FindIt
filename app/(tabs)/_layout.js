@@ -16,12 +16,18 @@ export default function TabLayout() {
                 tabBarStyle: {
                     backgroundColor: COLORS.surface,
                     borderTopColor: COLORS.border,
-                    paddingTop: 8,
+                    height: 76,
+                    paddingTop: 5,
+                    paddingBottom: 8,
                 },
 
                 tabBarLabelStyle: {
                     fontSize: 12,
                     fontWeight: '500',
+                    marginTop: 4,
+                },
+                tabBarIconStyle: {
+                    height: 36,
                 },
 
                 tabBarHideOnKeyboard: true,
