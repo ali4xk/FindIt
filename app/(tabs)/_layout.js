@@ -1,0 +1,106 @@
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { COLORS } from '../../constants/colors';
+import { View, StyleSheet } from 'react-native';
+
+export default function TabLayout() {
+    return (
+        <Tabs
+            initialRouteName="home"
+            screenOptions={{
+                headerShown: false,
+
+                tabBarActiveTintColor: COLORS.primary,
+                tabBarInactiveTintColor: COLORS.textSecondary,
+
+                tabBarStyle: {
+                    backgroundColor: COLORS.surface,
+                    borderTopColor: COLORS.border,
+                    paddingTop: 8,
+                },
+
+                tabBarLabelStyle: {
+                    fontSize: 12,
+                    fontWeight: '500',
+                },
+
+                tabBarHideOnKeyboard: true,
+            }}
+        >
+            <Tabs.Screen
+                name="home"
+                options={{
+                    title: 'Home',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="home-outline"
+                            color={color}
+                            size={size}
+                        />
+                    ),
+                }}
+            />
+
+            <Tabs.Screen
+                name="claims"
+                options={{
+                    title: 'Claims',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="clipboard-outline"
+                            color={color}
+                            size={size}
+                        />
+                    ),
+                }}
+            />
+
+            <Tabs.Screen
+                name="add-post"
+                options={{
+                    title: 'Add Post',
+                    tabBarIcon: ({ focused }) => (
+                        <View style={[
+                            styles.addButton,
+                            focused && styles.addButtonActive,
+                        ]}>
+                            <Ionicons
+                                name="add"
+                                size={26}
+                                color={COLORS.textOnPrimary}
+                            />
+                        </View>
+                    ),
+                }}
+            />
+
+            <Tabs.Screen
+                name="my-posts"
+                options={{
+                    title: 'My Posts',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons
+                            name="layers-outline"
+                            color={color}
+                            size={size}
+                        />
+                    ),
+                }}
+            />
+        </Tabs>
+    );
+}
+const styles = StyleSheet.create({
+    addButton: {
+        width: 34,
+        height: 34,
+        borderRadius: 17,
+        backgroundColor: COLORS.primary,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    addButtonActive: {
+        backgroundColor: COLORS.primaryDark,
+    },
+});

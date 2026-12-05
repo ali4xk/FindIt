@@ -23,9 +23,8 @@ export default function Login() {
     const [password, setPassword] = useState('');
 
     function handleLogin() {
-        Alert.alert('Sign in', 'Login button pressed.');
+        router.replace('/(tabs)/home');
     }
-
     return (
         <AuthLayout activeTab="login">
 

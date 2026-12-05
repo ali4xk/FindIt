@@ -25,7 +25,7 @@ export default function Register() {
     const [confirmPassword, setConfirmPassword] = useState('');
 
     function handleRegister() {
-        Alert.alert('Register', 'Register button pressed.');
+        router.replace('/(tabs)/home');
     }
 
     return (
