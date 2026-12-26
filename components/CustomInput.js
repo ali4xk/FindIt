@@ -22,6 +22,8 @@ export default function CustomInput({
     multiline = false,
     autoCapitalize = undefined,
     error = undefined,
+    onFocus = undefined,
+    onBlur = undefined,
 }) {
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
@@ -68,8 +70,8 @@ export default function CustomInput({
                     keyboardType={keyboardType}
                     multiline={multiline}
                     autoCapitalize={autoCapitalize || "none"}
-                    onFocus={() => setIsFocused(true)}
-                    onBlur={() => setIsFocused(false)}
+                    onFocus={() => { setIsFocused(true); onFocus?.(); }}
+                    onBlur={() => { setIsFocused(false); onBlur?.(); }}
                     selectionColor={COLORS.primary}
                     accessibilityLabel={label || placeholder}
                 />

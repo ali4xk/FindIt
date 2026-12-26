@@ -24,7 +24,16 @@ Open with an SDK 58 compatible Expo client or press w for web. For an Android pr
 
 ## Database
 
-The FindIt project already has the schema. For a fresh Supabase project only, run database/setup.sql once in the SQL Editor before registering users. Update both environment values. Enable email/password sign-in. If confirmations are enabled, configure the Auth Site URL to a reachable landing page. Confirm the email in your browser and return to the app to sign in.
+The FindIt project already has the schema. For a fresh Supabase project only, run database/setup.sql once in the SQL Editor before registering users. Update both environment values. Enable email/password sign-in. For in-app email verification, keep email confirmation enabled. Under Supabase Authentication → Email Templates → Confirm signup, replace the message body with the following HTML and save.
+
+```html
+<h2>Verify your FindIt account</h2>
+<p>Enter this code in FindIt to confirm your email.</p>
+<h1>{{ .Token }}</h1>
+<p>If you did not request this code, ignore this email.</p>
+```
+
+New users enter the emailed code on the registration screen. A successful verification signs them in. Previously sent links still use the original redirect settings.
 
 The SQL creates three tables and a private items bucket. The signup trigger copies the display name to profiles. Signed-in members see listings and display names. Only owners can edit open posts. The feed has no access to the question column. A separate function supplies the question to the finder and eligible signed-in claimants. Claims are visible only to the claimant and finder. Approval records pickup instructions and rejects competing pending claims. The finder marks an item returned after handover. Close preserves history instead of deleting it.
 

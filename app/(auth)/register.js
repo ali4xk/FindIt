@@ -24,6 +24,8 @@ export default function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
 
+    const [pendingEmail, setPendingEmail] = useState('');
+    const [code, setCode] = useState('');
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
 
@@ -43,12 +45,67 @@ export default function Register() {
                 options: { data: { full_name: fullName.trim() } },
             });
             if (error) throw error;
-            if (!data.session) setMessage('Check your email to confirm your account, then sign in.');
+            if (!data.session) {
+                setPendingEmail(address);
+                setPassword('');
+                setConfirmPassword('');
+            }
         } catch (error) {
             setMessage(error.message);
         } finally {
             setBusy(false);
         }
+    }
+
+    async function verifyEmail() {
+        if (!code.trim()) return setMessage('Enter the code from your email.');
+        setBusy(true);
+        setMessage('');
+        try {
+            const { error } = await supabase.auth.verifyOtp({
+                email: pendingEmail, token: code.trim(), type: 'email',
+            });
+            if (error) throw error;
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    if (pendingEmail) {
+        return (
+            <AuthLayout activeTab="register">
+                <View style={styles.form}>
+                    <Text style={styles.title}>Check your email</Text>
+                    <Text style={styles.subtitle}>Enter the code sent to {pendingEmail}.</Text>
+                    <CustomInput
+                        label="Verification code"
+                        placeholder="Enter your code"
+                        keyboardType="number-pad"
+                        value={code}
+                        onChangeText={setCode}
+                    />
+                    {!!message && <Text style={{ color: COLORS.text }}>{message}</Text>}
+                    <CustomButton
+                        disabled={busy}
+                        title={busy ? 'Verifying…' : 'Verify email'}
+                        icon="mail-outline"
+                        onPress={verifyEmail}
+                    />
+                    <Text style={styles.subtitle}>
+                        If you received a link, open it and return here to sign in.
+                    </Text>
+                    <TouchableOpacity disabled={busy} onPress={() => {
+                        setMessage('');
+                        setCode('');
+                        setPendingEmail('');
+                    }}>
+                        <Text style={styles.link}>Back to registration</Text>
+                    </TouchableOpacity>
+                </View>
+            </AuthLayout>
+        );
     }
 
     return (
