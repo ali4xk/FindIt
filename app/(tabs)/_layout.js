@@ -3,6 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { View, StyleSheet } from 'react-native';
 
+export const unstable_settings = { initialRouteName: "home" };
+
 export default function TabLayout() {
     return (
         <Tabs

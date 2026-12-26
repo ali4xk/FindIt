@@ -20,9 +20,9 @@ function Navigation() {
                 contentStyle: { backgroundColor: COLORS.background },
                 animation: 'slide_from_right',
             }}>
-                <Stack.Screen name="index" />
                 <Stack.Protected guard={!user}>
                     <Stack.Screen name="(auth)" />
+                    <Stack.Screen name="index" />
                 </Stack.Protected>
                 <Stack.Protected guard={!!user}>
                     <Stack.Screen name="(tabs)" />
