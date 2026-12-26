@@ -1,14 +1,31 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { MOCK_ITEMS } from '../data/mockItems';
+import { useState } from 'react';
+import CustomInput from './CustomInput';
+import { reviewClaim } from '../services/claims';
 import { COLORS } from '../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../constants/theme';
 
-export default function ClaimCard({ claim, onPress }) {
+export default function ClaimCard({ claim, onPress, isIncoming, refresh }) {
 
-    const item = MOCK_ITEMS.find(item => item.id === claim.itemId);
-    const isIncoming = claim.direction === 'incoming';
+    const item = claim.posts;
+    const [instructions, setInstructions] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState('');
+
+    async function decide(status) {
+        setBusy(true);
+        setMessage('');
+        try {
+            await reviewClaim(claim.id, status, instructions);
+            refresh();
+        } catch (e) {
+            setMessage(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
 
     const statusColors = {
         pending: COLORS.warning,
@@ -40,8 +57,8 @@ export default function ClaimCard({ claim, onPress }) {
 
                     <Text style={styles.subtitle}>
                         {isIncoming
-                            ? `Claimed by ${claim.claimant}`
-                            : `Posted by ${item.postedBy}`}
+                            ? `Claimed by ${claim.profiles.full_name}`
+                            : `Posted by ${item.profiles.full_name}`}
                     </Text>
                 </View>
 
@@ -72,7 +89,7 @@ export default function ClaimCard({ claim, onPress }) {
                 </View>
 
                 <Text style={styles.date}>
-                    {new Date(claim.date + 'T00:00:00')
+                    {new Date(claim.created_at)
                         .toLocaleDateString('en-GB', {
                             day: '2-digit',
                             month: 'short',
@@ -94,10 +111,21 @@ export default function ClaimCard({ claim, onPress }) {
 
             </View>
 
+            {claim.handover && (
+                <View style={styles.answerBox}>
+                    <Text style={styles.answerLabel}>Handover instructions · {item.status}</Text>
+                    <Text style={styles.answer}>{claim.handover}</Text>
+                </View>
+            )}
+            {isIncoming && claim.status === 'pending' && (
+                <CustomInput label="Handover instructions for approval" value={instructions}
+                    placeholder="Where and when to meet on campus" onChangeText={setInstructions} />
+            )}
+            {!!message && <Text style={styles.rejectText}>{message}</Text>}
             {isIncoming && claim.status === 'pending' && (
                 <View style={styles.actions}>
 
-                    <TouchableOpacity style={styles.rejectButton}>
+                    <TouchableOpacity disabled={busy} style={styles.rejectButton} onPress={() => decide('rejected')}>
                         <Ionicons
                             name="close-circle-outline"
                             size={20}
@@ -106,7 +134,7 @@ export default function ClaimCard({ claim, onPress }) {
                         <Text style={styles.rejectText}>Reject</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.approveButton}>
+                    <TouchableOpacity disabled={busy} style={styles.approveButton} onPress={() => decide('approved')}>
                         <Ionicons
                             name="checkmark-circle-outline"
                             size={20}

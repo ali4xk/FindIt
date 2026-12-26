@@ -1,3 +1,4 @@
+import { submitClaim } from '../../services/claims';
 import { useState } from 'react';
 
 import {
@@ -16,7 +17,9 @@ import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import ItemCard from '../../components/ItemCard';
 
-import { MOCK_ITEMS } from '../../data/mockItems';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
+import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
 
@@ -27,9 +30,36 @@ export default function ClaimItem() {
 
     const [answer, setAnswer] = useState('');
 
-    const item = MOCK_ITEMS.find(item => item.id === id);
+    const { user } = useAuth();
+    const record = useRecords('item', id);
+    const item = record.data[0];
+    const [message, setMessage] = useState('');
+    const [busy, setBusy] = useState(false);
 
-    if (!item || item.type !== 'found' || item.status !== 'open') {
+    async function submit() {
+        setBusy(true);
+        try {
+            await submitClaim(id, answer);
+            router.dismissTo('/(tabs)/claims?tab=submitted');
+        } catch (e) {
+            setMessage(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    if (record.loading || record.error) {
+        return (
+            <SafeAreaView style={styles.screen}>
+                <Feedback {...record} />
+                <TouchableOpacity onPress={() => router.back()}>
+                    <Text style={{ color: COLORS.primary, padding: 16 }}>Go back</Text>
+                </TouchableOpacity>
+            </SafeAreaView>
+        );
+    }
+
+    if (!item || !item.question || item.user_id === user.id || item.type !== 'found' || item.status !== 'open') {
         return (
             <SafeAreaView style={styles.screen}>
                 <View style={styles.container}>
@@ -136,10 +166,11 @@ export default function ClaimItem() {
 
                 </View>
 
+                {!!message && <Text style={{ color: COLORS.error }}>{message}</Text>}
                 <CustomButton
-                    title="Submit Claim"
+                    title={busy ? 'Submitting…' : 'Submit Claim'}
                     icon="send-outline"
-                    onPress={() => router.navigate('/(tabs)/claims')}
+                    onPress={submit} disabled={busy}
                 />
 
                 <CustomButton

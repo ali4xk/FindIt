@@ -15,7 +15,7 @@ function Navigation() {
     return (
         <>
             <StatusBar style="light" />
-            <Stack screenOptions={{
+            <Stack id="root" screenOptions={{
                 headerShown: false,
                 contentStyle: { backgroundColor: COLORS.background },
                 animation: 'slide_from_right',

@@ -3,7 +3,7 @@ import { COLORS } from '../../constants/colors';
 
 export default function AuthLayout() {
     return (
-        <Stack
+        <Stack id="auth"
             screenOptions={{
                 headerShown: false,
                 contentStyle: {

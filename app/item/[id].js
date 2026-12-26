@@ -12,7 +12,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import CustomButton from '../../components/CustomButton';
-import { MOCK_ITEMS } from '../../data/mockItems';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
+import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
 
@@ -21,7 +23,20 @@ export default function ItemDetails() {
     const router = useRouter();
     const { id } = useLocalSearchParams();
 
-    const item = MOCK_ITEMS.find(item => item.id === id);
+    const { user } = useAuth();
+    const record = useRecords('item', id);
+    const item = record.data[0];
+
+    if (record.loading || record.error) {
+        return (
+            <SafeAreaView style={styles.screen}>
+                <Feedback {...record} />
+                <TouchableOpacity onPress={() => router.back()}>
+                    <Text style={{ color: COLORS.primary, padding: 16 }}>Go back</Text>
+                </TouchableOpacity>
+            </SafeAreaView>
+        );
+    }
 
     if (!item) {
         return (
@@ -39,6 +54,8 @@ export default function ItemDetails() {
 
     const isFound = item.type === 'found';
 
+    const mine = item.user_id === user.id;
+    const canClaim = !mine && isFound && item.status === 'open' && !!item.question;
     const formattedDate = new Date(item.date + 'T00:00:00')
         .toLocaleDateString('en-GB', {
             day: '2-digit',
@@ -46,7 +63,8 @@ export default function ItemDetails() {
             year: 'numeric',
         });
 
-    const details = [
+    const details = /** @type {const} */ ([
+        { icon: 'information-circle-outline', label: 'Status', value: item.status },
         {
             icon: 'grid-outline',
             label: 'Category',
@@ -67,7 +85,7 @@ export default function ItemDetails() {
             label: 'Posted by',
             value: item.postedBy,
         },
-    ];
+    ]);
 
     return (
         <SafeAreaView style={styles.screen}>
@@ -167,7 +185,7 @@ export default function ItemDetails() {
                     </Text>
                 </View>
 
-                {isFound && item.status === 'open' && (
+                {canClaim && (
                     <View style={styles.notice}>
                         <Ionicons
                             name="shield-checkmark-outline"
@@ -188,9 +206,15 @@ export default function ItemDetails() {
                     </View>
                 )}
 
+                {mine && isFound && (
+                    <CustomButton title="View incoming claims" onPress={() => router.navigate('/(tabs)/claims?tab=incoming')} />
+                )}
+                {!mine && isFound && !canClaim && (
+                    <Text style={styles.description}>This item is unavailable for a new claim.</Text>
+                )}
             </ScrollView>
 
-            {isFound && item.status === 'open' && (
+            {canClaim && (
                 <View style={styles.footer}>
                     <CustomButton
                         title="Claim This Item"

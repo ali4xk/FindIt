@@ -6,7 +6,7 @@ import { View, StyleSheet } from 'react-native';
 export default function TabLayout() {
     return (
         <Tabs
-            initialRouteName="home"
+            id="tabs"
             screenOptions={{
                 headerShown: false,
 
@@ -40,7 +40,7 @@ export default function TabLayout() {
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons
                             name="home-outline"
-                            color={color}
+                            color={String(color)}
                             size={size}
                         />
                     ),
@@ -54,7 +54,7 @@ export default function TabLayout() {
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons
                             name="clipboard-outline"
-                            color={color}
+                            color={String(color)}
                             size={size}
                         />
                     ),
@@ -87,7 +87,7 @@ export default function TabLayout() {
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons
                             name="layers-outline"
-                            color={color}
+                            color={String(color)}
                             size={size}
                         />
                     ),

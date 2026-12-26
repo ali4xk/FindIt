@@ -1,4 +1,4 @@
-import { useState } from 'react';
+
 
 import {
     View,
@@ -9,10 +9,12 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 
 import ClaimCard from '../../components/ClaimCard';
-import { MOCK_CLAIMS } from '../../data/mockClaims';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
+import { useAuth } from '../../context/AuthContext';
 
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
@@ -21,11 +23,13 @@ export default function Claims() {
 
     const router = useRouter();
 
-    const [activeTab, setActiveTab] = useState('incoming');
-
-    const claims = MOCK_CLAIMS.filter(
-        claim => claim.direction === activeTab
-    );
+    const { user } = useAuth();
+    const { tab } = useLocalSearchParams();
+    const activeTab = tab === 'submitted' ? 'submitted' : 'incoming';
+    const records = useRecords('claims');
+    const claims = records.data.filter(claim => activeTab === 'incoming'
+        ? claim.posts.user_id === user.id
+        : claim.claimant_id === user.id);
 
     return (
         <SafeAreaView style={styles.screen} edges={['top']}>
@@ -43,7 +47,7 @@ export default function Claims() {
                 {['incoming', 'submitted'].map(tab => (
                     <TouchableOpacity
                         key={tab}
-                        onPress={() => setActiveTab(tab)}
+                        onPress={() => router.setParams({ tab })}
                         style={[
                             styles.tab,
                             activeTab === tab && styles.activeTab,
@@ -62,13 +66,18 @@ export default function Claims() {
 
             </View>
 
+            <Feedback {...records} />
             <FlatList
+                refreshing={records.loading}
+                onRefresh={records.refresh}
                 data={claims}
                 keyExtractor={claim => claim.id}
                 renderItem={({ item }) => (
                     <ClaimCard
                         claim={item}
-                        onPress={() => router.push(`/item/${item.itemId}`)}
+                        refresh={records.refresh}
+                        isIncoming={activeTab === 'incoming'}
+                        onPress={() => router.push(`/item/${item.post_id}`)}
                     />
                 )}
                 contentContainerStyle={styles.list}
@@ -76,7 +85,7 @@ export default function Claims() {
                 ItemSeparatorComponent={() => (
                     <View style={{ height: SPACING.md }} />
                 )}
-                ListEmptyComponent={
+                ListEmptyComponent={!records.loading && !records.error &&
                     <Text style={styles.emptyText}>
                         No claims to display.
                     </Text>
