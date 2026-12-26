@@ -1,10 +1,10 @@
+import { supabase } from '../../services/supabase';
 import { useState } from 'react';
 import {
     View,
     Text,
     StyleSheet,
     TouchableOpacity,
-    Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
@@ -22,9 +22,26 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-    function handleLogin() {
-        router.replace('/(tabs)/home');
+    const [message, setMessage] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    async function handleLogin() {
+        const address = email.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return setMessage('Enter a valid email address.');
+        if (!password) return setMessage('Enter your password.');
+
+        setBusy(true);
+        setMessage('');
+        try {
+            const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+            if (error) throw error;
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setBusy(false);
+        }
     }
+
     return (
         <AuthLayout activeTab="login">
 
@@ -62,7 +79,9 @@ export default function Login() {
                     onChangeText={setPassword}
                 />
 
+                {!!message && <Text style={{ color: COLORS.text }}>{message}</Text>}
                 <CustomButton
+                    disabled={busy}
                     title="Sign in"
                     icon="arrow-forward-outline"
                     onPress={handleLogin}

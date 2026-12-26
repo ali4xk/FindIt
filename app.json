@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.ali4xk.findit",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,7 +24,9 @@
     },
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-secure-store",
+      ["expo-image-picker", { "microphonePermission": false, "cameraPermission": "Take an item photo for your FindIt post.", "photosPermission": "Select an item photo for your FindIt post." }]
     ]
   }
 }

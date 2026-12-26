@@ -1,10 +1,10 @@
+import { supabase } from '../../services/supabase';
 import { useState } from 'react';
 import {
     View,
     Text,
     StyleSheet,
     TouchableOpacity,
-    Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
@@ -24,8 +24,31 @@ export default function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
 
-    function handleRegister() {
-        router.replace('/(tabs)/home');
+    const [message, setMessage] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    async function handleRegister() {
+        const address = email.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return setMessage('Enter a valid email address.');
+        if (!password) return setMessage('Enter your password.');
+        if (!fullName.trim() || fullName.trim().length > 80) return setMessage('Enter a name up to 80 characters.');
+        if (password.length < 8) return setMessage('Use at least 8 characters for your password.');
+        if (password !== confirmPassword) return setMessage('Passwords do not match.');
+
+        setBusy(true);
+        setMessage('');
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email: address, password,
+                options: { data: { full_name: fullName.trim() } },
+            });
+            if (error) throw error;
+            if (!data.session) setMessage('Check your email to confirm your account, then sign in.');
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setBusy(false);
+        }
     }
 
     return (
@@ -83,7 +106,9 @@ export default function Register() {
                     onChangeText={setConfirmPassword}
                 />
 
+                {!!message && <Text style={{ color: COLORS.text }}>{message}</Text>}
                 <CustomButton
+                    disabled={busy}
                     title="Create account"
                     icon="person-add-outline"
                     onPress={handleRegister}
