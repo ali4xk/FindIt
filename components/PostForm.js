@@ -1,6 +1,9 @@
+import * as ImagePicker from 'expo-image-picker';
+import { useAuth } from '../context/AuthContext';
+import { savePost } from '../services/posts';
 import { useState } from 'react';
 import {
-    View,
+    View, Image,
     Text,
     TouchableOpacity,
     ScrollView,
@@ -16,7 +19,7 @@ import { COLORS } from '../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../constants/theme';
 import { CATEGORIES, LOCATIONS } from '../constants/items';
 
-export default function PostForm({ initialData, onSubmit }) {
+export default function PostForm({ initialData = undefined, onSubmit }) {
 
     const [type, setType] = useState(initialData?.type || 'lost');
     const [title, setTitle] = useState(initialData?.title || '');
@@ -28,6 +31,56 @@ export default function PostForm({ initialData, onSubmit }) {
 
     const [showCategories, setShowCategories] = useState(false);
     const [showLocations, setShowLocations] = useState(false);
+
+    const { user } = useAuth();
+    const [photo, setPhoto] = useState(initialData?.photo ? { uri: initialData.image } : null);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    async function pickPhoto(camera) {
+        setError('');
+        try {
+            if (camera) {
+                const permission = await ImagePicker.requestCameraPermissionsAsync();
+                if (!permission.granted) throw new Error('Camera access denied. Choose a photo or allow access in Settings.');
+            }
+            /** @type {ImagePicker.ImagePickerOptions} */
+            const options = { mediaTypes: ['images'], quality: 0.7, allowsEditing: true };
+            const result = camera ? await ImagePicker.launchCameraAsync(options)
+                : await ImagePicker.launchImageLibraryAsync(options);
+            if (!result.canceled) setPhoto(result.assets[0]);
+        } catch (e) {
+            setError(e.message);
+        }
+    }
+
+    async function submit() {
+        const day = new Date(date + 'T00:00:00Z');
+        const today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10); // Campus time
+        if (!title.trim() || title.trim().length > 100) return setError('Enter a title up to 100 characters.');
+        if (!description.trim() || description.trim().length > 1500) return setError('Enter a description up to 1,500 characters.');
+        if (!location || !category) return setError('Choose a location and category.');
+        if (isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date || date > today) {
+            return setError('Enter a valid date through today in YYYY-MM-DD format.');
+        }
+        if (type === 'found' && (!question.trim() || question.trim().length > 300)) {
+            return setError('Enter a verification question up to 300 characters.');
+        }
+
+        setBusy(true);
+        setError('');
+        try {
+            await savePost({
+                type, title: title.trim(), description: description.trim(), category,
+                location, date, question: type === 'found' ? question.trim() : null,
+            }, initialData, photo, user.id);
+            onSubmit();
+        } catch (e) {
+            setError(e.message || 'Unable to save. Check your connection.');
+        } finally {
+            setBusy(false);
+        }
+    }
 
     return (
         <ScrollView
@@ -198,21 +251,16 @@ export default function PostForm({ initialData, onSubmit }) {
 
             <Text style={styles.label}>Item photo (optional)</Text>
 
-            <TouchableOpacity style={styles.uploadBox}>
-                <Ionicons
-                    name="camera-outline"
-                    size={32}
-                    color={COLORS.primary}
-                />
-
-                <Text style={styles.uploadTitle}>
-                    Add a photo
-                </Text>
-
-                <Text style={styles.helperText}>
-                    Tap to upload an item photograph
-                </Text>
+            {photo && (
+                <Image source={{ uri: photo.uri }} style={{ height: 200, borderRadius: RADIUS.md }} />
+            )}
+            <TouchableOpacity style={styles.uploadBox} onPress={() => pickPhoto(false)}>
+                <Ionicons name="images-outline" size={32} color={COLORS.primary} />
+                <Text style={styles.uploadTitle}>{photo ? 'Change photo' : 'Choose from gallery'}</Text>
+                <Text style={styles.helperText}>Max 5 MB. Hide private details such as ID numbers.</Text>
             </TouchableOpacity>
+            <CustomButton title="Take photo" variant="outline" icon="camera-outline" onPress={() => pickPhoto(true)} />
+            {photo && <CustomButton title="Remove photo" variant="outline" onPress={() => setPhoto(null)} />}
 
             {/* Verification Question */}
 
@@ -247,10 +295,12 @@ export default function PostForm({ initialData, onSubmit }) {
                 </View>
             )}
 
+            {!!error && <Text style={{ color: COLORS.error }}>{error}</Text>}
             <CustomButton
-                title={initialData ? 'Save Changes' : 'Publish Post'}
+                disabled={busy}
+                title={busy ? 'Saving…' : initialData ? 'Save Changes' : 'Publish Post'}
                 icon={initialData ? 'checkmark-outline' : 'add-circle-outline'}
-                onPress={onSubmit}
+                onPress={submit}
             />
 
         </ScrollView>

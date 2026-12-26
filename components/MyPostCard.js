@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { changeStatus } from '../services/posts';
 import {
     View,
     Text,
@@ -12,7 +14,23 @@ import ItemCard from './ItemCard';
 import { COLORS } from '../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../constants/theme';
 
-export default function MyPostCard({ item, onPress, onEdit }) {
+export default function MyPostCard({ item, onPress, onEdit, refresh }) {
+    const [confirm, setConfirm] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    async function finish() {
+        setBusy(true);
+        try {
+            await changeStatus(item.id, confirm);
+            setConfirm('');
+            refresh();
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setBusy(false);
+        }
+    }
 
     const statusColors = {
         open: COLORS.primary,
@@ -45,7 +63,7 @@ export default function MyPostCard({ item, onPress, onEdit }) {
                 </View>
 
                 <Text style={styles.postId}>
-                    Post #{item.id}
+                    Post #{item.id.slice(0, 8)}
                 </Text>
 
             </View>
@@ -74,7 +92,7 @@ export default function MyPostCard({ item, onPress, onEdit }) {
                             </Text>
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={[
+                        <TouchableOpacity onPress={() => setConfirm('closed')} style={[
                             styles.actionButton,
                             styles.closeButton,
                         ]}>
@@ -91,7 +109,7 @@ export default function MyPostCard({ item, onPress, onEdit }) {
 
                     </View>
 
-                    <TouchableOpacity style={styles.returnButton}>
+                    {item.type === 'found' && <TouchableOpacity onPress={() => setConfirm('returned')} style={styles.returnButton}>
                         <Ionicons
                             name="checkmark-done-outline"
                             size={21}
@@ -101,7 +119,23 @@ export default function MyPostCard({ item, onPress, onEdit }) {
                         <Text style={styles.returnText}>
                             Mark as Returned
                         </Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity>}
+                    {!!confirm && (
+                        <View style={{ gap: 12 }}>
+                            <Text style={styles.actionText}>
+                                {confirm === 'returned' ? 'Confirm handover?' : 'Close this post?'} Pending claims will be rejected.
+                            </Text>
+                            <View style={styles.actions}>
+                                <TouchableOpacity disabled={busy} style={styles.actionButton} onPress={() => setConfirm('')}>
+                                    <Text style={styles.actionText}>Cancel</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity disabled={busy} style={styles.actionButton} onPress={finish}>
+                                    <Text style={styles.actionText}>Confirm</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    )}
+                    {!!error && <Text style={styles.closeText}>{error}</Text>}
                 </>
             )}
 

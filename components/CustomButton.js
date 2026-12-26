@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/colors';
 import { FONT_SIZE, SPACING, RADIUS } from '../constants/theme';
 
-export default function CustomButton({title, onPress, icon, variant = 'primary', disabled = false,})
+export default function CustomButton({title, onPress, icon = undefined, variant = 'primary', disabled = false,})
 {
     const isPrimary = variant === 'primary';
 

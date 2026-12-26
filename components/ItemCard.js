@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/colors';
 import { FONT_SIZE, SPACING, RADIUS } from '../constants/theme';
 
-export default function ItemCard({ item, onPress }) {
+export default function ItemCard({ item, onPress = undefined }) {
 
     const isFound = item.type === 'found';
     const formattedDate = new Date(item.date + 'T00:00:00')
@@ -23,7 +23,7 @@ export default function ItemCard({ item, onPress }) {
     return (
         <TouchableOpacity
             style={styles.card}
-            onPress={onPress}
+            onPress={onPress} disabled={!onPress}
             activeOpacity={0.8}
         >
 
@@ -81,7 +81,7 @@ export default function ItemCard({ item, onPress }) {
                 </Text>
 
                 <Text style={styles.category}>
-                    {item.category}
+                    {item.category} · {item.status}
                 </Text>
 
                 <View style={styles.locationRow}>
@@ -103,11 +103,11 @@ export default function ItemCard({ item, onPress }) {
 
             {/* Navigation Indicator */}
 
-            <Ionicons
+            {onPress && <Ionicons
                 name="chevron-forward"
                 size={18}
                 color={COLORS.textMuted}
-            />
+            />}
 
         </TouchableOpacity>
     );

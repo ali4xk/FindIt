@@ -13,7 +13,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import MyPostCard from '../../components/MyPostCard';
-import { MOCK_MY_POSTS } from '../../data/mockMyPosts';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
 
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
@@ -24,30 +25,32 @@ export default function MyPosts() {
 
     const [selectedStatus, setSelectedStatus] = useState('all');
 
+    const records = useRecords('mine');
+    const allPosts = records.data;
     const posts = selectedStatus === 'all'
-        ? MOCK_MY_POSTS
-        : MOCK_MY_POSTS.filter(
+        ? allPosts
+        : allPosts.filter(
             item => item.status === selectedStatus
         );
 
     const stats = [
         {
             label: 'Open',
-            count: MOCK_MY_POSTS.filter(
+            count: allPosts.filter(
                 item => item.status === 'open'
             ).length,
             color: COLORS.primary,
         },
         {
             label: 'Returned',
-            count: MOCK_MY_POSTS.filter(
+            count: allPosts.filter(
                 item => item.status === 'returned'
             ).length,
             color: COLORS.success,
         },
         {
             label: 'Closed',
-            count: MOCK_MY_POSTS.filter(
+            count: allPosts.filter(
                 item => item.status === 'closed'
             ).length,
             color: COLORS.textMuted,
@@ -80,6 +83,7 @@ export default function MyPosts() {
 
             </View>
 
+            <Feedback {...records} />
             <View style={styles.statsContainer}>
 
                 {stats.map(stat => (
@@ -141,10 +145,13 @@ export default function MyPosts() {
 
             <FlatList
                 data={posts}
+                refreshing={records.loading}
+                onRefresh={records.refresh}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <MyPostCard
                         item={item}
+                        refresh={records.refresh}
                         onPress={() => router.push(`/item/${item.id}`)}
                         onEdit={() => router.push(`/edit-post/${item.id}`)}
                     />
@@ -155,7 +162,7 @@ export default function MyPosts() {
                 )}
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
-                ListEmptyComponent={
+                ListEmptyComponent={!records.loading && !records.error &&
                     <View style={styles.emptyContainer}>
 
                         <Ionicons

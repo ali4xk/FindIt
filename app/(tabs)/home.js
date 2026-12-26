@@ -15,7 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 import ItemCard from '../../components/ItemCard';
-import { MOCK_ITEMS } from '../../data/mockItems';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../services/supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
@@ -28,6 +32,27 @@ export default function Home() {
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedLocation, setSelectedLocation] = useState('All');
     const [showLocations, setShowLocations] = useState(false);
+    const { user } = useAuth();
+    const [selectedStatus, setSelectedStatus] = useState('open');
+    const [logoutError, setLogoutError] = useState('');
+    const feed = useRecords('feed');
+    const keyword = search.trim().toLowerCase();
+    const items = feed.data.filter(item =>
+        (selectedStatus === 'all' || item.status === selectedStatus) &&
+        (selectedType === 'All' || item.type === selectedType.toLowerCase()) &&
+        (selectedCategory === 'All' || item.category === selectedCategory) &&
+        (selectedLocation === 'All' || item.location === selectedLocation) &&
+        [item.title, item.description, item.location, item.category].some(
+            value => value.toLowerCase().includes(keyword)
+        )
+    );
+
+    async function logout() {
+        await AsyncStorage.removeItem('feed-' + user.id).catch(() => {});
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) setLogoutError(error.message);
+    }
+
     const renderHeader = () => (
         <View style={styles.feedHeader}>
             {/* Header */}
@@ -40,7 +65,7 @@ export default function Home() {
 
                     <TouchableOpacity
                         style={styles.logoutButton}
-                        onPress={() => router.replace('/(auth)/login')}
+                        onPress={logout} accessibilityLabel="Sign out"
                     >
                         <Ionicons
                             name="log-out-outline"
@@ -203,6 +228,18 @@ export default function Home() {
                     </View>
                 )}
 
+                <View style={styles.typeContainer}>
+                    {['all', 'open', 'returned', 'closed'].map(status => (
+                        <TouchableOpacity key={status} onPress={() => setSelectedStatus(status)}
+                            style={[styles.typeButton, selectedStatus === status && styles.categoryButtonActive]}>
+                            <Text style={[styles.categoryText, selectedStatus === status && styles.categoryTextActive]}>
+                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </View>
+                {!!logoutError && <Text style={{ color: COLORS.error }}>{logoutError}</Text>}
+                <Feedback {...feed} />
                 {/* Recent Items */}
 
                 <View style={styles.sectionHeader}>
@@ -212,7 +249,7 @@ export default function Home() {
                     </Text>
 
                     <Text style={styles.resultCount}>
-                        {MOCK_ITEMS.length} results
+                        {items.length} results
                     </Text>
 
                 
@@ -227,7 +264,11 @@ export default function Home() {
         <SafeAreaView style={styles.screen} edges={['top']}>
 
             <FlatList
-                data={MOCK_ITEMS}
+                data={items}
+                refreshing={feed.loading}
+                onRefresh={feed.refresh}
+                ListEmptyComponent={!feed.loading && !feed.error ?
+                    <Text style={styles.subtitle}>No items found.</Text> : null}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <ItemCard

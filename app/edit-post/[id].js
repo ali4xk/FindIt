@@ -10,7 +10,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import PostForm from '../../components/PostForm';
-import { MOCK_ITEMS } from '../../data/mockItems';
+import Feedback from '../../components/Feedback';
+import useRecords from '../../hooks/useRecords';
+import { useAuth } from '../../context/AuthContext';
 
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
@@ -20,13 +22,26 @@ export default function EditPost() {
     const router = useRouter();
     const { id } = useLocalSearchParams();
 
-    const item = MOCK_ITEMS.find(item => item.id === id);
+    const { user } = useAuth();
+    const record = useRecords('item', id);
+    const item = record.data[0];
 
-    if (!item) {
+    if (record.loading || record.error) {
+        return (
+            <SafeAreaView style={styles.screen}>
+                <Feedback {...record} />
+                <TouchableOpacity onPress={() => router.back()}>
+                    <Text style={{ color: COLORS.primary, padding: 16 }}>Go back</Text>
+                </TouchableOpacity>
+            </SafeAreaView>
+        );
+    }
+
+    if (!item || item.user_id !== user.id || item.status !== 'open') {
         return (
             <SafeAreaView style={styles.screen}>
                 <View style={styles.emptyContainer}>
-                    <Text style={styles.title}>Post not found</Text>
+                    <Text style={styles.title}>Post unavailable for editing</Text>
 
                     <TouchableOpacity onPress={() => router.back()}>
                         <Text style={styles.backText}>Go back</Text>

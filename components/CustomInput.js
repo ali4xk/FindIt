@@ -16,12 +16,12 @@ export default function CustomInput({
     placeholder,
     value,
     onChangeText,
-    icon,
+    icon = undefined,
     secureTextEntry = false,
-    keyboardType = 'default',
+    keyboardType = undefined,
     multiline = false,
-    autoCapitalize = 'none',
-    error,
+    autoCapitalize = undefined,
+    error = undefined,
 }) {
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
@@ -67,7 +67,7 @@ export default function CustomInput({
                     }
                     keyboardType={keyboardType}
                     multiline={multiline}
-                    autoCapitalize={autoCapitalize}
+                    autoCapitalize={autoCapitalize || "none"}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     selectionColor={COLORS.primary}
