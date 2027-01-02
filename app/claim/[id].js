@@ -1,3 +1,4 @@
+import KeyboardScroll from '../../components/KeyboardScroll';
 import { submitClaim } from '../../services/claims';
 import { useState } from 'react';
 
@@ -5,7 +6,6 @@ import {
     View,
     Text,
     TouchableOpacity,
-    ScrollView,
     StyleSheet,
 } from 'react-native';
 
@@ -96,7 +96,7 @@ export default function ClaimItem() {
 
             </View>
 
-            <ScrollView
+            <KeyboardScroll
                 contentContainerStyle={styles.container}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
@@ -179,7 +179,7 @@ export default function ClaimItem() {
                     onPress={() => router.back()}
                 />
 
-            </ScrollView>
+            </KeyboardScroll>
 
         </SafeAreaView>
     );

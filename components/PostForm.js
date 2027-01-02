@@ -1,13 +1,12 @@
+import KeyboardScroll from './KeyboardScroll';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../context/AuthContext';
 import { savePost } from '../services/posts';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
     View, Image,
     Text,
     TouchableOpacity,
-    ScrollView,
-    Keyboard,
     StyleSheet,
 } from 'react-native';
 
@@ -21,18 +20,6 @@ import { SPACING, FONT_SIZE, RADIUS } from '../constants/theme';
 import { CATEGORIES, LOCATIONS } from '../constants/items';
 
 export default function PostForm({ initialData = undefined, onSubmit }) {
-
-    const form = useRef(null);
-    const editingQuestion = useRef(false);
-
-    function showQuestion() {
-        if (editingQuestion.current) form.current?.scrollToEnd({ animated: true });
-    }
-
-    useEffect(() => {
-        const listener = Keyboard.addListener('keyboardDidShow', showQuestion);
-        return () => listener.remove();
-    }, []);
 
     const [type, setType] = useState(initialData?.type || 'lost');
     const [title, setTitle] = useState(initialData?.title || '');
@@ -96,11 +83,7 @@ export default function PostForm({ initialData = undefined, onSubmit }) {
     }
 
     return (
-        <ScrollView
-            ref={form}
-            style={{ flex: 1 }}
-            automaticallyAdjustKeyboardInsets
-            onLayout={showQuestion}
+        <KeyboardScroll
             contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -306,11 +289,6 @@ export default function PostForm({ initialData = undefined, onSubmit }) {
                         placeholder="e.g. What is engraved on the back?"
                         value={question}
                         onChangeText={setQuestion}
-                        onFocus={() => {
-                            editingQuestion.current = true;
-                            showQuestion();
-                        }}
-                        onBlur={() => { editingQuestion.current = false; }}
                         multiline
                     />
 
@@ -325,7 +303,7 @@ export default function PostForm({ initialData = undefined, onSubmit }) {
                 onPress={submit}
             />
 
-        </ScrollView>
+        </KeyboardScroll>
     );
 }
 

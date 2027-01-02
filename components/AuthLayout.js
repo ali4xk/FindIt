@@ -1,11 +1,9 @@
+import KeyboardScroll from './KeyboardScroll';
 import {
     View,
     Text,
     StyleSheet,
-    ScrollView,
     TouchableOpacity,
-    KeyboardAvoidingView,
-    Platform,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,95 +19,89 @@ export default function AuthLayout({ activeTab, children }) {
     return (
         <SafeAreaView style={styles.screen}>
 
-            <KeyboardAvoidingView
-                style={styles.screen}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            <KeyboardScroll
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
             >
 
-                <ScrollView
-                    contentContainerStyle={styles.container}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                >
+                {/* Branding */}
 
-                    {/* Branding */}
+                <View style={styles.branding}>
 
-                    <View style={styles.branding}>
+                    <View style={styles.logo}>
+                        <Ionicons
+                            name="search-outline"
+                            size={32}
+                            color={COLORS.textOnPrimary}
+                        />
+                    </View>
 
-                        <View style={styles.logo}>
-                            <Ionicons
-                                name="search-outline"
-                                size={32}
-                                color={COLORS.textOnPrimary}
-                            />
-                        </View>
+                    <Text style={styles.brandName}>
+                        FindIt<Text style={styles.dot}>.</Text>
+                    </Text>
 
-                        <Text style={styles.brandName}>
-                            FindIt<Text style={styles.dot}>.</Text>
+                    <Text style={styles.tagline}>
+                        Lost something? Found something?
+                        Let's reconnect.
+                    </Text>
+
+                </View>
+
+                {/* Authentication Switch */}
+
+                <View style={styles.switchContainer}>
+
+                    <TouchableOpacity
+                        style={[
+                            styles.tab,
+                            activeTab === 'login' && styles.activeTab,
+                        ]}
+                        onPress={() => {
+                            if (activeTab !== 'login') {
+                                router.replace('/(auth)/login');
+                            }
+                        }}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={[
+                            styles.tabText,
+                            activeTab === 'login' && styles.activeTabText,
+                        ]}>
+                            Sign in
                         </Text>
+                    </TouchableOpacity>
 
-                        <Text style={styles.tagline}>
-                            Lost something? Found something?
-                            Let's reconnect.
+                    <TouchableOpacity
+                        style={[
+                            styles.tab,
+                            activeTab === 'register' && styles.activeTab,
+                        ]}
+                        onPress={() => {
+                            if (activeTab !== 'register') {
+                                router.replace('/(auth)/register');
+                            }
+                        }}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={[
+                            styles.tabText,
+                            activeTab === 'register' && styles.activeTabText,
+                        ]}>
+                            Register
                         </Text>
+                    </TouchableOpacity>
 
-                    </View>
+                </View>
 
-                    {/* Authentication Switch */}
+                {/* Screen-specific content */}
 
-                    <View style={styles.switchContainer}>
+                <View style={styles.content}>
+                    {children}
+                </View>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.tab,
-                                activeTab === 'login' && styles.activeTab,
-                            ]}
-                            onPress={() => {
-                                if (activeTab !== 'login') {
-                                    router.replace('/(auth)/login');
-                                }
-                            }}
-                            activeOpacity={0.8}
-                        >
-                            <Text style={[
-                                styles.tabText,
-                                activeTab === 'login' && styles.activeTabText,
-                            ]}>
-                                Sign in
-                            </Text>
-                        </TouchableOpacity>
+            </KeyboardScroll>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.tab,
-                                activeTab === 'register' && styles.activeTab,
-                            ]}
-                            onPress={() => {
-                                if (activeTab !== 'register') {
-                                    router.replace('/(auth)/register');
-                                }
-                            }}
-                            activeOpacity={0.8}
-                        >
-                            <Text style={[
-                                styles.tabText,
-                                activeTab === 'register' && styles.activeTabText,
-                            ]}>
-                                Register
-                            </Text>
-                        </TouchableOpacity>
-
-                    </View>
-
-                    {/* Screen-specific content */}
-
-                    <View style={styles.content}>
-                        {children}
-                    </View>
-
-                </ScrollView>
-
-            </KeyboardAvoidingView>
 
         </SafeAreaView>
     );

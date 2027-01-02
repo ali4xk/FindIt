@@ -95,6 +95,16 @@ export default function TabLayout() {
                     ),
                 }}
             />
+            <Tabs.Screen
+                name="profile"
+                options={{
+                    title: 'Profile',
+                    tabBarIcon: ({ color, size, focused }) => (
+                        <Ionicons name={focused ? 'person' : 'person-outline'}
+                            size={size} color={String(color)} />
+                    ),
+                }}
+            />
         </Tabs>
     );
 }

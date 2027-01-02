@@ -8,7 +8,7 @@ Use a recent Node 24 release and npm. In the project directory run these PowerSh
 
 ```powershell
 git fetch origin
-git switch feature/full-implementation
+git switch master
 git pull --ff-only
 npm ci
 Copy-Item .env.example .env.local
@@ -48,7 +48,7 @@ Run database/check.sql in the SQL Editor as a single transaction to check access
 
 ## Demonstration checklist
 
-1. Register two accounts. Confirm email if prompted. Check failed login, sign-in, restart and logout. Verify logged-out users cannot open an item link.
+1. Register two accounts. Confirm email if prompted. Check failed login, sign-in, restart and logout. Open Profile and check the signed-in name and email. Sign out from Profile. Verify logged-out users cannot open an item link.
 2. With account A, publish a lost item and a found item. Check missing fields, invalid dates, denied camera access, gallery, camera and a text-only submission.
 3. Edit a post and replace its photo. Check Home, category, location, type, status and keyword filters. Verify an unmatched search shows an empty state.
 4. With B, open A's found post, submit an answer and check Submitted Claims. Check self-claims and duplicate attempts are unavailable.

@@ -1,9 +1,9 @@
+import KeyboardScroll, { FormInput } from '../../components/KeyboardScroll';
 import { useState } from 'react';
 import { CATEGORIES, LOCATIONS } from '../../constants/items';
 import {
     View,
     Text,
-    TextInput,
     TouchableOpacity,
     StyleSheet,
     ScrollView,
@@ -17,10 +17,6 @@ import { useRouter } from 'expo-router';
 import ItemCard from '../../components/ItemCard';
 import Feedback from '../../components/Feedback';
 import useRecords from '../../hooks/useRecords';
-import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../services/supabase';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { COLORS } from '../../constants/colors';
 import { SPACING, FONT_SIZE, RADIUS } from '../../constants/theme';
 
@@ -32,9 +28,7 @@ export default function Home() {
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedLocation, setSelectedLocation] = useState('All');
     const [showLocations, setShowLocations] = useState(false);
-    const { user } = useAuth();
     const [selectedStatus, setSelectedStatus] = useState('open');
-    const [logoutError, setLogoutError] = useState('');
     const feed = useRecords('feed');
     const keyword = search.trim().toLowerCase();
     const items = feed.data.filter(item =>
@@ -47,12 +41,6 @@ export default function Home() {
         )
     );
 
-    async function logout() {
-        await AsyncStorage.removeItem('feed-' + user.id).catch(() => {});
-        const { error } = await supabase.auth.signOut({ scope: 'local' });
-        if (error) setLogoutError(error.message);
-    }
-
     const renderHeader = () => (
         <View style={styles.feedHeader}>
             {/* Header */}
@@ -64,11 +52,12 @@ export default function Home() {
                     </Text>
 
                     <TouchableOpacity
-                        style={styles.logoutButton}
-                        onPress={logout} accessibilityLabel="Sign out"
+                        style={styles.profileButton}
+                        onPress={() => router.navigate('/(tabs)/profile')}
+                        accessibilityLabel="Open profile"
                     >
                         <Ionicons
-                            name="log-out-outline"
+                            name="person-outline"
                             size={22}
                             color={COLORS.textSecondary}
                         />
@@ -98,7 +87,7 @@ export default function Home() {
                         color={COLORS.textMuted}
                     />
 
-                    <TextInput
+                    <FormInput
                         style={styles.searchInput}
                         placeholder="Search for an item..."
                         placeholderTextColor={COLORS.textMuted}
@@ -238,7 +227,6 @@ export default function Home() {
                         </TouchableOpacity>
                     ))}
                 </View>
-                {!!logoutError && <Text style={{ color: COLORS.error }}>{logoutError}</Text>}
                 <Feedback {...feed} />
                 {/* Recent Items */}
 
@@ -263,7 +251,8 @@ export default function Home() {
     return (
         <SafeAreaView style={styles.screen} edges={['top']}>
 
-            <FlatList
+            <KeyboardScroll
+                as={FlatList}
                 data={items}
                 refreshing={feed.loading}
                 onRefresh={feed.refresh}
@@ -323,7 +312,7 @@ const styles = StyleSheet.create({
         color: COLORS.primary,
     },
 
-    logoutButton: {
+    profileButton: {
         width: 42,
         height: 42,
         borderRadius: RADIUS.full,

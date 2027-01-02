@@ -1,3 +1,4 @@
+import KeyboardScroll from '../../components/KeyboardScroll';
 
 
 import {
@@ -28,8 +29,8 @@ export default function Claims() {
     const activeTab = tab === 'submitted' ? 'submitted' : 'incoming';
     const records = useRecords('claims');
     const claims = records.data.filter(claim => activeTab === 'incoming'
-        ? claim.posts.user_id === user.id
-        : claim.claimant_id === user.id);
+        ? claim.posts.user_id === user?.id
+        : claim.claimant_id === user?.id);
 
     return (
         <SafeAreaView style={styles.screen} edges={['top']}>
@@ -67,7 +68,8 @@ export default function Claims() {
             </View>
 
             <Feedback {...records} />
-            <FlatList
+            <KeyboardScroll
+                as={FlatList}
                 refreshing={records.loading}
                 onRefresh={records.refresh}
                 data={claims}
